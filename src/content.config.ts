@@ -79,4 +79,23 @@ const fotoreportages = defineCollection({
   }),
 });
 
-export const collections = { artikelen, fotoreportages };
+/** Kunst op reis: één YAML-bestand per kunstwerk in src/content/kunst */
+const kunst = defineCollection({
+  loader: glob({ pattern: '**/*.yaml', base: './src/content/kunst' }),
+  schema: z.object({
+    title: z.string(), // titel van het werk; onbekend → "Zonder titel"
+    artist: z.string().optional(),
+    year: z.number().optional(),
+    technique: z.string().default('Acryl op doek'),
+    src: z.string(), // foto in src/assets/photos (uitgesneden schilderij)
+    alt: z.string(),
+    location: z.string(), // waar Mart het tegenkwam
+    place: z.string(), // plaats, land
+    country: z.string(),
+    seen: z.coerce.date(),
+    note: z.string().optional(), // Marts eigen observatie
+    order: z.number().default(100),
+  }),
+});
+
+export const collections = { artikelen, fotoreportages, kunst };

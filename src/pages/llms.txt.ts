@@ -23,6 +23,7 @@ export const GET: APIRoute = async () => {
   }
   lines.push('## Fotoreportages', '');
   for (const r of reps) lines.push(`- [${r.data.title}](${SITE.url}/fotoreportages/${r.id}): ${r.data.description}`);
+  lines.push('', '## Kunst op reis', '', `- [Kunst op reis](${SITE.url}/kunst-op-reis): schilderijen en kunst die Mart onderweg op onverwachte plekken tegenkwam, zoals in restaurants`);
   lines.push('', '## Optional', '', `- [Over Mart](${SITE.url}/over-mart): wie schrijft deze site en hoe er gewerkt wordt`, `- [Disclaimer & affiliate](${SITE.url}/disclaimer)`, `- [Sitemap](${SITE.url}/sitemap.xml)`, `- [RSS](${SITE.url}/rss.xml)`, '');
   return new Response(lines.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 };

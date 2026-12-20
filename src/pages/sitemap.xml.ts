@@ -11,12 +11,18 @@ export const GET: APIRoute = async () => {
   const all = await alleArtikelen();
   const reps = await getCollection('fotoreportages');
   const newest = new Date(Math.max(...all.map((a) => +(a.data.updated ?? a.data.published))));
+  const kunst = await getCollection('kunst');
+  const kunstNewest = new Date(Math.max(...kunst.map((k) => +k.data.seen)));
+  const kunstImages = await Promise.all(
+    kunst.map(async (k) => ({ loc: (await getImage({ src: photo(k.data.src), width: Math.min(1600, photo(k.data.src).width), format: 'webp', quality: 82 })).src, title: `${k.data.title}${k.data.artist ? ' – ' + k.data.artist : ''}` })),
+  );
   type U = { loc: string; lastmod?: Date; images?: { loc: string; title?: string }[] };
   const urls: U[] = [
     { loc: '/', lastmod: newest },
     { loc: '/reisverslagen', lastmod: newest },
     { loc: '/fotoreportages', lastmod: newest },
     { loc: '/bestemmingen', lastmod: newest },
+    { loc: '/kunst-op-reis', lastmod: kunstNewest, images: kunstImages },
     { loc: '/over-mart' },
     { loc: '/disclaimer' },
     { loc: '/privacy' },

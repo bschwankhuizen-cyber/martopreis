@@ -1,0 +1,165 @@
+---
+/**
+ * Kunst op reis – kunstwerken die Mart onderweg op onverwachte plekken tegenkomt.
+ * Nieuw kunstwerk toevoegen: uitgesneden foto in src/assets/photos/ en één YAML-bestand in src/content/kunst/.
+ */
+import { Image, getImage } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Simple from '~/layouts/Simple.astro';
+import { photo } from '~/lib/photos';
+import { SITE } from '~/data/site';
+
+const werken = (await getCollection('kunst')).sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
+
+// Groeperen per plek, nieuwste plek eerst
+const plekken = new Map<string, typeof werken>();
+for (const w of [...werken].sort((a, b) => +b.data.seen - +a.data.seen)) {
+  const key = `${w.data.location}|${w.data.place}`;
+  if (!plekken.has(key)) plekken.set(key, []);
+  plekken.get(key)!.push(w);
+}
+for (const lijst of plekken.values()) lijst.sort((a, b) => a.data.order - b.data.order);
+
+/** Korte inleiding per plek (sleutel = location) */
+const PLEK_INTRO: Record<string, string> = {
+  'Café & Restaurant Schloss Marktbreit':
+    'Tijdens een etentje in het renaissanceslot van <a href="/duitsland/marktbreit">Marktbreit</a> hingen de muren vol met schilderijen van een lokale kunstenaar. Kleurrijk, abstract en vol energie – een tentoonstelling die je hier echt niet verwacht.',
+};
+
+const maand = (d: Date) => d.toLocaleDateString('nl-NL', { month: 'long', year: 'numeric' });
+
+const items = await Promise.all(
+  werken.map(async (w) => {
+    const img = photo(w.data.src);
+    const full = await getImage({ src: img, width: Math.min(1600, img.width), format: 'webp', quality: 82 });
+    return { w, img, full: full.src };
+  }),
+);
+const byId = new Map(items.map((i) => [i.w.id, i]));
+
+const pageUrl = `${SITE.url}/kunst-op-reis`;
+const schema = [
+  {
+    '@type': 'CollectionPage',
+    '@id': `${pageUrl}#page`,
+    url: pageUrl,
+    name: 'Kunst op reis',
+    description: 'Kunstwerken die Mart onderweg op onverwachte plekken tegenkwam, zoals in restaurants en hotels.',
+    inLanguage: 'nl-NL',
+    author: { '@id': `${SITE.url}/#mart` },
+    hasPart: items.map(({ w, full }) => ({
+      '@type': 'VisualArtwork',
+      name: w.data.title,
+      image: `${SITE.url}${full}`,
+      artform: 'Schilderij',
+      artMedium: w.data.technique,
+      ...(w.data.artist ? { creator: { '@type': 'Person', name: w.data.artist } } : {}),
+      ...(w.data.year ? { dateCreated: String(w.data.year) } : {}),
+      description: w.data.note ?? w.data.alt,
+      contentLocation: { '@type': 'Place', name: w.data.location, address: `${w.data.place}, ${w.data.country}` },
+    })),
+  },
+];
+---
+
+<Simple
+  title="Kunst op reis"
+  seoTitle="Kunst op reis – mooie kunst op onverwachte plekken | Mart op Reis"
+  description="Soms kom je onderweg prachtige kunst tegen waar je het niet verwacht: in een restaurant, hotel of dorpscafé. Mijn verzameling kunst op reis."
+  eyebrow="Onverwachte ontdekkingen"
+  intro="Soms kom je mooie kunst tegen op plekken waar je het helemaal niet verwacht. Niet in een museum, maar aan de muur van een restaurant, in de gang van een hotel of naast de bar van een dorpscafé."
+  image={werken[0]?.data.src}
+  schema={schema}
+>
+  <section class="section kintro">
+    <div class="wrap kintro__txt">
+      <p>Op reis kijk ik altijd om me heen. Naar het landschap, naar de mensen, maar ook naar wat er aan de muren hangt. En regelmatig word ik verrast: een expositie van een lokale kunstenaar tussen de tafeltjes, een kleurrijk doek boven het buffet of een schilderij dat gewoon op de lambrisering staat te wachten tot iemand het ziet.</p>
+      <p>Die werken verdienen meer aandacht dan een snelle blik tijdens het eten. Daarom verzamel ik ze hier. Ik heb de schilderijen uit mijn foto's gehaald en recht gezet, zodat je ze goed kunt bekijken. Klik op een werk om het groot te zien. <strong>Er komen steeds meer kunstwerken bij</strong>, dus kom gerust eens terug.</p>
+    </div>
+  </section>
+
+  {[...plekken.entries()].map(([key, lijst]) => {
+    const d = lijst[0].data;
+    return (
+      <section class="section wall" aria-labelledby={`plek-${lijst[0].id}`}>
+        <div class="wrap">
+          <header class="wall__head">
+            <span class="eyebrow">{d.place}, {d.country} · {maand(d.seen)}</span>
+            <h2 id={`plek-${lijst[0].id}`}>{d.location}</h2>
+            {PLEK_INTRO[d.location] && <p set:html={PLEK_INTRO[d.location]} />}
+          </header>
+          <ul class="gal kgrid">
+            {lijst.map((w) => {
+              const it = byId.get(w.id)!;
+              const meta = [w.data.artist ?? 'Kunstenaar onbekend', w.data.year, w.data.technique].filter(Boolean).join(' · ');
+              return (
+                <li class="kw">
+                  <a href={it.full} class="frame" data-lightbox data-caption={`${w.data.title} – ${meta}`} style={`--ar:${it.img.width}/${it.img.height}`}>
+                    <span class="frame__gap">
+                      <Image src={it.img} alt={w.data.alt} widths={[360, 520, 720, 1000].filter((x) => x <= it.img.width)} sizes="(min-width: 1080px) 320px, (min-width: 640px) 44vw, 82vw" format="webp" quality={80} loading="lazy" />
+                    </span>
+                  </a>
+                  <div class="label">
+                    <h3>{w.data.title}</h3>
+                    <p class="label__meta">{meta}</p>
+                    {w.data.note && <p class="label__note">{w.data.note}</p>}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+    );
+  })}
+
+  <section class="section">
+    <div class="wrap kintro__txt kmore">
+      <h2>Zelf kunst gespot onderweg?</h2>
+      <p>Ken je een restaurant, hotel of camping met verrassende kunst aan de muur? Of herken je een van deze werken en weet je meer over de kunstenaar? Ik hoor het graag via de <a href="/over-mart">Over Mart</a>-pagina. Meer reisfoto's vind je bij de <a href="/fotoreportages">fotoreportages</a>.</p>
+    </div>
+  </section>
+</Simple>
+
+<style>
+  .kintro { padding-bottom: 8px; }
+  .kintro__txt { max-width: 72ch; font-size: 1.08rem; color: var(--ink-2); }
+  .kmore h2 { margin-top: 0; }
+
+  .wall { background: linear-gradient(180deg, #f3eee5, #ece5d8); border-block: 1px solid var(--line); }
+  .wall__head { max-width: 72ch; margin-bottom: 40px; }
+  .wall__head h2 { margin: 8px 0 10px; }
+  .wall__head p { color: var(--ink-2); margin: 0; }
+
+  .kgrid { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 56px 44px; align-items: flex-start; }
+  .kw { flex: 0 1 calc((100% - 88px) / 3); min-width: 0; display: flex; flex-direction: column; align-items: center; }
+
+  /* Moderne houten baklijst: slank eiken profiel met een schaduwvoeg rond het doek */
+  .frame {
+    --oak: #c89a63;
+    display: block; width: 100%; max-width: 340px; padding: 13px; border-radius: 2px;
+    background:
+      repeating-linear-gradient(92deg, rgb(255 255 255 / 0.07) 0 2px, transparent 2px 7px, rgb(90 55 20 / 0.06) 7px 9px, transparent 9px 15px),
+      linear-gradient(135deg, #dcb47e 0%, var(--oak) 38%, #b9864f 62%, #d4a873 100%);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.25),
+      inset 0 -2px 0 rgb(80 45 10 / 0.25),
+      0 1px 2px rgb(40 25 10 / 0.25),
+      0 18px 34px -12px rgb(40 25 10 / 0.45);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .frame:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25), inset 0 -2px 0 rgb(80 45 10 / 0.25), 0 2px 4px rgb(40 25 10 / 0.25), 0 26px 44px -14px rgb(40 25 10 / 0.5); }
+  .frame__gap { display: block; padding: 5px; background: #2a2119; box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.6); }
+  .frame :global(img) { display: block; width: 100%; height: auto; aspect-ratio: var(--ar); box-shadow: 0 0 3px rgb(0 0 0 / 0.5); }
+
+  .label { margin-top: 22px; max-width: 340px; width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 12px 16px 14px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.04); }
+  .label h3 { font-size: 1.12rem; margin: 0 0 2px; }
+  .label__meta { font-size: 0.85rem; color: var(--ink-3); margin: 0; letter-spacing: 0.01em; }
+  .label__note { font-size: 0.93rem; color: var(--ink-2); margin: 8px 0 0; line-height: 1.5; }
+
+  @media (max-width: 960px) { .kgrid { gap: 48px 28px; } .kw { flex-basis: calc((100% - 28px) / 2); } }
+  @media (max-width: 600px) {
+    .kw { flex-basis: 100%; }
+    .frame { max-width: 360px; padding: 11px; }
+  }
+</style>
