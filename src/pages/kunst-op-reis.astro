@@ -22,8 +22,8 @@ for (const lijst of plekken.values()) lijst.sort((a, b) => a.data.order - b.data
 
 /** Korte inleiding per plek (sleutel = location) */
 const PLEK_INTRO: Record<string, string> = {
-  Onderweg:
-    'Niet alles wat aan de muur hangt is een uniek schilderij. Soms zijn het vrolijke prints die precies passen bij de plek – zoals deze grafische cocktailposters, die ik ergens aan de muur zag hangen.',
+  'Bar van Hotel Grandau':
+    'Niet alles wat aan de muur hangt is een uniek schilderij. In de bar van Hotel Grandau in Sankt Gallenkirch, in het Oostenrijkse Montafon, hangen vrolijke grafische cocktailposters. Ze passen precies bij de plek, en het recept staat er gewoon op.',
   'Café & Restaurant Schloss Marktbreit':
     'Tijdens een etentje in het renaissanceslot van <a href="/duitsland/marktbreit">Marktbreit</a> hingen de muren vol met schilderijen van een lokale kunstenaar. Kleurrijk, abstract en vol energie – een tentoonstelling die je hier echt niet verwacht.',
 };
@@ -53,7 +53,7 @@ const schema = [
       '@type': 'VisualArtwork',
       name: w.data.title,
       image: `${SITE.url}${full}`,
-      artform: 'Schilderij',
+      artform: /print/i.test(w.data.technique) ? 'Print' : 'Schilderij',
       artMedium: w.data.technique,
       ...(w.data.artist ? { creator: { '@type': 'Person', name: w.data.artist } } : {}),
       ...(w.data.year ? { dateCreated: String(w.data.year) } : {}),

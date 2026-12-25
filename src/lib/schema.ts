@@ -11,7 +11,7 @@ export function breadcrumbLd(items: { name: string; href: string }[], current: s
       '@type': 'ListItem',
       position: i + 1,
       name: c.name,
-      item: abs(c.href),
+      item: abs(c.href.replace(/\.html$/, '').replace(/\/index$/, '/')),
     })),
   };
 }

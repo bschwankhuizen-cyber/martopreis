@@ -15,7 +15,7 @@ interface Props {
   schema?: Record<string, unknown>[];
 }
 const { title, description, image = SITE.defaultImage, imageAlt, type = 'website', published, updated, noindex, schema = [] } = Astro.props;
-const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', SITE.url).href;
+const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/\/$/, '') || '/', SITE.url).href;
 const og = await getImage({ src: photo(image), width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 80 });
 const ogUrl = new URL(og.src, SITE.url).href;
 const fullTitle = title.includes(SITE.name) || title.length + SITE.name.length + 3 > 62 ? title : `${title} | ${SITE.name}`;
