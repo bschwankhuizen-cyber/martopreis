@@ -89,9 +89,9 @@ const kunst = defineCollection({
     technique: z.string().default('Acryl op doek'),
     src: z.string(), // foto in src/assets/photos (uitgesneden schilderij)
     alt: z.string(),
-    location: z.string(), // waar Mart het tegenkwam
-    place: z.string(), // plaats, land
-    country: z.string(),
+    location: z.string().default('Onderweg'), // waar Mart het tegenkwam (restaurant, hotel, ...)
+    place: z.string().optional(), // plaats/regio
+    country: z.string().optional(),
     seen: z.coerce.date(),
     note: z.string().optional(), // Marts eigen observatie
     order: z.number().default(100),

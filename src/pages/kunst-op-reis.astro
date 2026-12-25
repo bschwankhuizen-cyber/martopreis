@@ -22,6 +22,8 @@ for (const lijst of plekken.values()) lijst.sort((a, b) => a.data.order - b.data
 
 /** Korte inleiding per plek (sleutel = location) */
 const PLEK_INTRO: Record<string, string> = {
+  Onderweg:
+    'Niet alles wat aan de muur hangt is een uniek schilderij. Soms zijn het vrolijke prints die precies passen bij de plek – zoals deze grafische cocktailposters, die ik ergens aan de muur zag hangen.',
   'Café & Restaurant Schloss Marktbreit':
     'Tijdens een etentje in het renaissanceslot van <a href="/duitsland/marktbreit">Marktbreit</a> hingen de muren vol met schilderijen van een lokale kunstenaar. Kleurrijk, abstract en vol energie – een tentoonstelling die je hier echt niet verwacht.',
 };
@@ -56,7 +58,7 @@ const schema = [
       ...(w.data.artist ? { creator: { '@type': 'Person', name: w.data.artist } } : {}),
       ...(w.data.year ? { dateCreated: String(w.data.year) } : {}),
       description: w.data.note ?? w.data.alt,
-      contentLocation: { '@type': 'Place', name: w.data.location, address: `${w.data.place}, ${w.data.country}` },
+      contentLocation: { '@type': 'Place', name: w.data.location, ...(w.data.place ? { address: [w.data.place, w.data.country].filter(Boolean).join(', ') } : {}) },
     })),
   },
 ];
@@ -84,7 +86,7 @@ const schema = [
       <section class="section wall" aria-labelledby={`plek-${lijst[0].id}`}>
         <div class="wrap">
           <header class="wall__head">
-            <span class="eyebrow">{d.place}, {d.country} · {maand(d.seen)}</span>
+            <span class="eyebrow">{[d.place, d.country, maand(d.seen)].filter(Boolean).join(' · ')}</span>
             <h2 id={`plek-${lijst[0].id}`}>{d.location}</h2>
             {PLEK_INTRO[d.location] && <p set:html={PLEK_INTRO[d.location]} />}
           </header>
