@@ -19,7 +19,7 @@ const schema = [{
       <div class="wrap">
         <div class="section-head"><div><span class="eyebrow">{r.country}</span><h2>{r.name}</h2></div><a href={r.href} class="btn btn--ghost">Alles over {r.name}</a></div>
         <div class="grid grid--3">
-          {items.map((a) => <Card href={url(a.id)} title={a.data.title} text={a.data.description} image={a.data.hero} imageAlt={a.data.heroAlt} label={a.data.visited ? `Bezocht ${a.data.visited}` : 'Reisverslag'} meta={`Bijgewerkt ${datum(a.data.updated ?? a.data.published)}`} />)}
+          {items.map((a) => <Card href={url(a.id)} title={a.data.title} text={a.data.description} image={a.data.hero} imageAlt={a.data.heroAlt} label={a.data.visited ? `Bezocht ${a.data.visited}` : 'Reisverslag'} />)}
         </div>
       </div>
     </section>

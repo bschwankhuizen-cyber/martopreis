@@ -139,7 +139,7 @@ const schema = [
           <div><span class="eyebrow">Gidsen &amp; reviews</span><h2>Slim op reis</h2><p>Vanuit mijn eigen ervaring geef ik informatie en tips voor zomervakantie en wintersport, en test ik spullen voor onderweg.</p></div>
         </div>
         <div class="grid grid--3">
-          {gidsen.map((a) => <Card href={url(a.id)} title={a.data.title} text={a.data.description} image={a.data.hero} imageAlt={a.data.heroAlt} label={TYPE_LABEL[a.data.type]} meta={`Bijgewerkt ${datum(a.data.updated ?? a.data.published)}`} />)}
+          {gidsen.map((a) => <Card href={url(a.id)} title={a.data.title} text={a.data.description} image={a.data.hero} imageAlt={a.data.heroAlt} label={TYPE_LABEL[a.data.type]} />)}
         </div>
       </div>
     </section>

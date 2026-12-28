@@ -52,7 +52,6 @@ const region = REGIONS.find((r) => r.id === d.region);
       <span>Door <a href="/over-mart" rel="author">{SITE.author.name}</a></span>
     </div>
     {d.visited && <span>🧭 Bezocht in {d.visited}</span>}
-    <span>📅 <time datetime={(d.updated ?? d.published).toISOString()}>{d.updated ? 'Bijgewerkt' : 'Gepubliceerd'} {datum(d.updated ?? d.published)}</time></span>
     {d.camera && <span>📷 {d.camera}</span>}
   </div>
 
