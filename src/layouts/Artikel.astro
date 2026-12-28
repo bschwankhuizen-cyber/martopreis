@@ -53,9 +53,6 @@ const region = REGIONS.find((r) => r.id === d.region);
     </div>
   )}
 
-  {d.affiliate && (
-    <p class="disclosure measure">Deze pagina bevat affiliate links: boek je via een link, dan ontvang ik een kleine vergoeding. Jij betaalt niets extra en mijn mening blijft eerlijk. <a href="/disclaimer">Meer info</a></p>
-  )}
 
   <div class="body">
     {(d.tldr || toc.length > 2) && (
@@ -166,7 +163,6 @@ const region = REGIONS.find((r) => r.id === d.region);
   .hero :global(.bc) { color: #f3f3f3; margin-bottom: 18px; }
   .eyebrow--light { color: #fff; }
   .meta { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--line); font-size: 0.92rem; color: var(--ink-2); }
-  .disclosure { font-size: 0.85rem; color: var(--ink-3); margin-top: 18px; margin-bottom: 0; }
   .body { padding: 36px 0 72px; }
   .intro-boxes { display: grid; gap: 16px; margin-bottom: 36px; }
   .intro-boxes--compact { grid-template-columns: 1fr 1fr; align-items: start; gap: 12px; margin-bottom: 24px; }

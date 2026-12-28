@@ -11,19 +11,20 @@ interface Props {
   filters?: { tag: string; label: string }[];
   aanbieders?: string[];
   topScore?: number; // drempel voor het filter "Topbeoordeling"
+  noun?: string; // meervoud voor tellers, bv. 'campings'
+  sorts?: ('pn' | 'prijs' | 'score')[]; // welke sorteeropties
 }
-const { filters = [], aanbieders = [], topScore = 8.8 } = Astro.props;
+const { filters = [], aanbieders = [], topScore = 8.8, noun = 'hotels', sorts = ['pn', 'prijs', 'score'] } = Astro.props;
+const SORT_LABEL = { pn: 'Laagste prijs per nacht', prijs: 'Laagste prijs', score: 'Beste beoordeling' } as const;
 ---
 
-<div class="hl wide" data-hotellijst data-top={topScore}>
-  <div class="hl__bar" role="group" aria-label="Hotels sorteren en filteren" hidden>
+<div class="hl wide" data-hotellijst data-top={topScore} data-noun={noun}>
+  <div class="hl__bar" role="group" aria-label={`${noun[0].toUpperCase()}${noun.slice(1)} sorteren en filteren`} hidden>
     <label class="hl__sort">
       <span>Sorteer op</span>
       <select data-sort>
         <option value="">Mijn volgorde</option>
-        <option value="pn">Laagste prijs per nacht</option>
-        <option value="prijs">Laagste totaalprijs</option>
-        <option value="score">Beste beoordeling</option>
+        {sorts.map((k) => <option value={k}>{k === 'prijs' && sorts.includes('pn') ? 'Laagste totaalprijs' : SORT_LABEL[k]}</option>)}
       </select>
     </label>
     <div class="hl__chips">
@@ -36,7 +37,7 @@ const { filters = [], aanbieders = [], topScore = 8.8 } = Astro.props;
   <div class="hl__list" data-list>
     <slot />
   </div>
-  <p class="hl__leeg" data-leeg hidden>Geen hotels gevonden met deze filters. <button type="button" data-reset>Wis filters</button></p>
+  <p class="hl__leeg" data-leeg hidden>Geen {noun} gevonden met deze filters. <button type="button" data-reset>Wis filters</button></p>
 </div>
 
 <script>
@@ -79,7 +80,7 @@ const { filters = [], aanbieders = [], topScore = 8.8 } = Astro.props;
         return +a.dataset.i! - +b.dataset.i!;
       });
       sorted.forEach((el) => list.appendChild(el));
-      count.textContent = `${zichtbaar} van ${items.length} hotels`;
+      count.textContent = `${zichtbaar} van ${items.length} ${root.dataset.noun ?? 'hotels'}`;
       leeg.hidden = zichtbaar > 0;
     };
 
