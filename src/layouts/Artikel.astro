@@ -35,7 +35,7 @@ const region = REGIONS.find((r) => r.id === d.region);
 ---
 
 <Base title={d.seoTitle ?? d.title} description={d.description} image={d.hero} imageAlt={d.heroAlt} type="article" published={d.published} updated={d.updated} schema={schema}>
-  <header class="hero">
+  <header class:list={['hero', { 'hero--compact': d.compactIntro }]}>
     <Image src={hero} alt={d.heroAlt} widths={[640, 1000, 1400, 1920, 2400].filter((w) => w <= hero.width)} sizes="100vw" format="webp" quality={76} loading="eager" fetchpriority="high" class="hero__img" />
     <div class="hero__shade"></div>
     <div class="wrap hero__in">
@@ -61,15 +61,20 @@ const region = REGIONS.find((r) => r.id === d.region);
 
   <div class="body">
     {(d.tldr || toc.length > 2) && (
-      <div class="intro-boxes measure">
-        {d.tldr && (
+      <div class:list={['intro-boxes measure', { 'intro-boxes--compact': d.compactIntro }]}>
+        {d.tldr && (d.compactIntro ? (
+          <details class="tldr tldr--compact" aria-label="In het kort">
+            <summary class="tldr__t">In het kort</summary>
+            <ul>{d.tldr.map((t) => <li set:html={t} />)}</ul>
+          </details>
+        ) : (
           <section class="tldr" aria-label="In het kort">
             <p class="tldr__t">In het kort</p>
             <ul>{d.tldr.map((t) => <li set:html={t} />)}</ul>
           </section>
-        )}
+        ))}
         {toc.length > 2 && (
-          <details class="toc" open={toc.length < 9}>
+          <details class="toc" open={!d.compactIntro && toc.length < 9}>
             <summary>Inhoud van dit artikel</summary>
             <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
           </details>
@@ -156,6 +161,8 @@ const region = REGIONS.find((r) => r.id === d.region);
   .hero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .hero__shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / 0.15) 0%, rgb(0 0 0 / 0) 35%, rgb(0 0 0 / 0.65) 100%); }
   .hero__in { position: relative; padding: 120px 0 48px; }
+  .hero--compact { min-height: min(48vh, 420px); }
+  .hero--compact .hero__in { padding: 90px 0 32px; }
   .hero h1 { color: #fff; max-width: 22ch; margin: 14px 0 10px; text-shadow: 0 2px 30px rgb(0 0 0 / 0.3); }
   .hero__sub { font-size: clamp(1.1rem, 2vw, 1.35rem); max-width: 52ch; margin: 0; color: #f1f1f1; }
   .hero :global(.bc) { color: #f3f3f3; margin-bottom: 18px; }
@@ -166,6 +173,11 @@ const region = REGIONS.find((r) => r.id === d.region);
   .disclosure { font-size: 0.85rem; color: var(--ink-3); margin-top: 18px; margin-bottom: 0; }
   .body { padding: 36px 0 72px; }
   .intro-boxes { display: grid; gap: 16px; margin-bottom: 36px; }
+  .intro-boxes--compact { grid-template-columns: 1fr 1fr; align-items: start; gap: 12px; margin-bottom: 24px; }
+  .intro-boxes--compact > * { padding: 14px 20px; }
+  .tldr--compact summary { cursor: pointer; margin: 0; }
+  .tldr--compact[open] summary { margin-bottom: 10px; }
+  @media (max-width: 640px) { .intro-boxes--compact { grid-template-columns: 1fr; } }
   .tldr { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 20px 24px; box-shadow: var(--shadow); }
   .tldr__t, .toc summary { font: 700 0.78rem/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--terra); margin: 0 0 10px; }
   .tldr ul { margin: 0; padding-left: 1.2em; }

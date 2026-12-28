@@ -9,6 +9,7 @@ import Specs from './Specs.astro';
 import Kaart from './Kaart.astro';
 import Kaarten from './Kaarten.astro';
 import Score from './Score.astro';
+import HotelLijst from './HotelLijst.astro';
 
 /** Componenten die in elk MDX-artikel beschikbaar zijn zonder import */
-export const mdxComponents = { Foto, Galerij, Tip, KnopLink, Accommodatie, Aanbieders, ProsCons, Specs, Kaart, Kaarten, Score };
+export const mdxComponents = { Foto, Galerij, Tip, KnopLink, Accommodatie, Aanbieders, ProsCons, Specs, Kaart, Kaarten, Score, HotelLijst };

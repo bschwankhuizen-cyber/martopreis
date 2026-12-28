@@ -38,6 +38,7 @@ const artikelen = defineCollection({
         region: z.string().optional(),
       })
       .optional(),
+    compactIntro: z.boolean().default(false), // 'In het kort' en inhoud ingeklapt, zodat de inhoud hoger staat
     tldr: z.array(z.string()).optional(), // "In het kort" – kernfeiten
     faq: z.array(z.object({ q: z.string(), a: z.string() })).optional(),
     review: z

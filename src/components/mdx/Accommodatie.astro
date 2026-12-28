@@ -15,11 +15,17 @@ interface Props {
   partner?: string; // naam aanbieder
   badge?: string; // bv. "Aanrader van Mart"
   meerInfo?: string; // interne link naar eigen pagina
+  tags?: string[]; // filtersleutels voor <HotelLijst>, bv. ['wellness']
 }
-const { naam, foto, fotoAlt, score, plaats, kenmerken = [], prijs, prijsToelichting, link, linkLabel, partner, badge, meerInfo } = Astro.props;
+const { naam, foto, fotoAlt, score, plaats, kenmerken = [], prijs, prijsToelichting, link, linkLabel, partner, badge, meerInfo, tags = [] } = Astro.props;
+// Getallen voor sorteren/filteren in <HotelLijst>
+const scoreNum = score != null ? parseFloat(String(score).replace(',', '.')) : undefined;
+const prijsNum = prijs ? parseFloat(prijs.replace(/[^\d,.]/g, '').replace(',', '.')) : undefined;
+const nachten = prijsToelichting?.match(/(\d+)\s*nacht/)?.[1];
+const perNacht = prijsNum && nachten ? Math.round(prijsNum / +nachten) : undefined;
 ---
 
-<article class="acc wide">
+<article class="acc wide" data-naam={naam} data-score={scoreNum} data-prijs={prijsNum} data-pn={perNacht} data-nachten={nachten} data-partner={partner} data-tags={tags.join(' ')}>
   {
     foto && (
       <div class="acc__img">
@@ -43,7 +49,7 @@ const { naam, foto, fotoAlt, score, plaats, kenmerken = [], prijs, prijsToelicht
         prijs && (
           <p class="acc__prijs">
             <span class="acc__vanaf">vanaf</span> <strong>{prijs}</strong>
-            {prijsToelichting && <small>{prijsToelichting}</small>}
+            {prijsToelichting && <small>{prijsToelichting}{perNacht && nachten !== '1' && <> · ≈ € {perNacht} per nacht</>}</small>}
           </p>
         )
       }

@@ -1,0 +1,123 @@
+---
+/**
+ * Sorteer- en filterbare lijst rond <Accommodatie>-kaarten.
+ * Gebruik in MDX:
+ *   <HotelLijst filters={[{ tag: 'wellness', label: 'Wellness of zwembad' }]} aanbieders={['Voordeeluitjes', 'TUI']}>
+ *     <Accommodatie ... tags={['wellness']} />
+ *   </HotelLijst>
+ * Zonder JavaScript blijft gewoon de volledige lijst in de standaardvolgorde staan.
+ */
+interface Props {
+  filters?: { tag: string; label: string }[];
+  aanbieders?: string[];
+  topScore?: number; // drempel voor het filter "Topbeoordeling"
+}
+const { filters = [], aanbieders = [], topScore = 8.8 } = Astro.props;
+---
+
+<div class="hl wide" data-hotellijst data-top={topScore}>
+  <div class="hl__bar" role="group" aria-label="Hotels sorteren en filteren" hidden>
+    <label class="hl__sort">
+      <span>Sorteer op</span>
+      <select data-sort>
+        <option value="">Mijn volgorde</option>
+        <option value="pn">Laagste prijs per nacht</option>
+        <option value="prijs">Laagste totaalprijs</option>
+        <option value="score">Beste beoordeling</option>
+      </select>
+    </label>
+    <div class="hl__chips">
+      <button type="button" class="hl__chip" data-filter="top" aria-pressed="false">★ {String(topScore).replace('.', ',')}+</button>
+      {filters.map((f) => <button type="button" class="hl__chip" data-filter={`tag:${f.tag}`} aria-pressed="false">{f.label}</button>)}
+      {aanbieders.length > 1 && aanbieders.map((a) => <button type="button" class="hl__chip hl__chip--partner" data-filter={`partner:${a}`} aria-pressed="false">{a}</button>)}
+    </div>
+    <p class="hl__count" aria-live="polite"><span data-count></span></p>
+  </div>
+  <div class="hl__list" data-list>
+    <slot />
+  </div>
+  <p class="hl__leeg" data-leeg hidden>Geen hotels gevonden met deze filters. <button type="button" data-reset>Wis filters</button></p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-hotellijst]').forEach((root) => {
+    const bar = root.querySelector<HTMLElement>('.hl__bar')!;
+    const list = root.querySelector<HTMLElement>('[data-list]')!;
+    const items = [...list.querySelectorAll<HTMLElement>('.acc')];
+    items.forEach((el, i) => (el.dataset.i = String(i)));
+    const sel = root.querySelector<HTMLSelectElement>('[data-sort]')!;
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const leeg = root.querySelector<HTMLElement>('[data-leeg]')!;
+    const top = parseFloat(root.dataset.top ?? '8.8');
+    bar.hidden = false;
+
+    const num = (el: HTMLElement, k: string, dflt: number) => {
+      const v = parseFloat(el.dataset[k] ?? '');
+      return Number.isFinite(v) ? v : dflt;
+    };
+
+    const apply = () => {
+      const actief = chips.filter((c) => c.getAttribute('aria-pressed') === 'true').map((c) => c.dataset.filter!);
+      const partners = actief.filter((f) => f.startsWith('partner:')).map((f) => f.slice(8));
+      const tags = actief.filter((f) => f.startsWith('tag:')).map((f) => f.slice(4));
+      const wilTop = actief.includes('top');
+      let zichtbaar = 0;
+      for (const el of items) {
+        const elTags = (el.dataset.tags ?? '').split(' ');
+        const ok =
+          (!wilTop || num(el, 'score', 0) >= top) &&
+          tags.every((t) => elTags.includes(t)) &&
+          (partners.length === 0 || partners.includes(el.dataset.partner ?? ''));
+        el.hidden = !ok;
+        if (ok) zichtbaar++;
+      }
+      const k = sel.value;
+      const sorted = [...items].sort((a, b) => {
+        if (k === 'score') return num(b, 'score', 0) - num(a, 'score', 0) || num(a, 'pn', 1e9) - num(b, 'pn', 1e9);
+        if (k === 'pn' || k === 'prijs') return num(a, k, 1e9) - num(b, k, 1e9) || num(b, 'score', 0) - num(a, 'score', 0);
+        return +a.dataset.i! - +b.dataset.i!;
+      });
+      sorted.forEach((el) => list.appendChild(el));
+      count.textContent = `${zichtbaar} van ${items.length} hotels`;
+      leeg.hidden = zichtbaar > 0;
+    };
+
+    sel.addEventListener('change', apply);
+    chips.forEach((c) =>
+      c.addEventListener('click', () => {
+        c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true'));
+        apply();
+      }),
+    );
+    root.querySelector('[data-reset]')!.addEventListener('click', () => {
+      chips.forEach((c) => c.setAttribute('aria-pressed', 'false'));
+      apply();
+    });
+    apply();
+  });
+</script>
+
+<style>
+  .hl { margin: 1.2em auto 1.6em; }
+  .hl__bar { position: sticky; top: 80px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 16px; background: rgb(251 248 242 / 0.94); backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow); }
+  .hl__bar[hidden] { display: none; }
+  .hl__sort { display: flex; align-items: center; gap: 8px; font: 600 0.85rem/1 var(--sans); color: var(--ink-2); }
+  .hl__sort select { font: 600 0.9rem/1.2 var(--sans); padding: 8px 30px 8px 12px; border-radius: 999px; border: 1.5px solid var(--ink); background: var(--card); color: var(--ink); cursor: pointer; }
+  .hl__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .hl__chip { font: 600 0.84rem/1 var(--sans); padding: 9px 13px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink-2); cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+  .hl__chip:hover { border-color: var(--ink-3); }
+  .hl__chip[aria-pressed='true'] { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .hl__chip--partner[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); }
+  .hl__count { margin: 0 0 0 auto; font: 600 0.84rem/1 var(--sans); color: var(--ink-3); }
+  .hl__list :global(.acc[hidden]) { display: none; }
+  .hl__list :global(.acc) { width: 100%; }
+  .hl__leeg { text-align: center; color: var(--ink-2); padding: 24px; }
+  .hl__leeg button { font: inherit; color: var(--terra); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+  @media (max-width: 640px) {
+    .hl__bar { position: static; padding: 12px; }
+    .hl__count { margin: 0; width: 100%; }
+    .hl__chips { overflow-x: auto; flex-wrap: nowrap; width: 100%; padding-bottom: 2px; }
+    .hl__chip { flex: none; }
+  }
+</style>

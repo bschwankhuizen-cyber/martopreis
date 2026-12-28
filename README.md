@@ -34,7 +34,9 @@ Voeg daarna onder *Settings → Domains & Routes* de domeinen `www.martopreis.nl
 
 De frontmatter-velden staan in `src/content.config.ts`. Gebruik `type: reisverslag` + `visited:` voor persoonlijke verslagen; vul `tldr` en `faq` in – die worden getoond én als gestructureerde data (FAQPage) en in `llms.txt` gebruikt.
 
-Componenten die je zonder import in MDX kunt gebruiken: `<Foto>`, `<Galerij>`, `<Tip>`, `<KnopLink>`, `<Accommodatie>`, `<Aanbieders>`, `<ProsCons>`, `<Specs>`, `<Score>`, `<Kaart>`, `<Kaarten>` (zie `src/components/mdx/`).
+Componenten die je zonder import in MDX kunt gebruiken: `<Foto>`, `<Galerij>`, `<Tip>`, `<KnopLink>`, `<Accommodatie>`, `<Aanbieders>`, `<ProsCons>`, `<Specs>`, `<Score>`, `<Kaart>`, `<Kaarten>`, `<HotelLijst>` (zie `src/components/mdx/`).
+
+Sorteer- en filterbare hotellijst: zet `<Accommodatie>`-kaarten binnen `<HotelLijst filters={[{ tag: 'wellness', label: 'Wellness of zwembad' }]} aanbieders={['Voordeeluitjes', 'TUI']}>` en geef hotels `tags={['wellness']}`. Met `compactIntro: true` in de frontmatter worden de hero en de blokken "In het kort" en "Inhoud" compacter, zodat de lijst hoger staat.
 
 ## SEO, LLM & AI
 
