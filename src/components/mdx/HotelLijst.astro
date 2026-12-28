@@ -23,8 +23,7 @@ const SORT_LABEL = { pn: 'Laagste prijs per nacht', prijs: 'Laagste prijs', scor
     <label class="hl__sort">
       <span>Sorteer op</span>
       <select data-sort>
-        <option value="">Mijn volgorde</option>
-        {sorts.map((k) => <option value={k}>{k === 'prijs' && sorts.includes('pn') ? 'Laagste totaalprijs' : SORT_LABEL[k]}</option>)}
+        {[...sorts].sort((a, b) => +(b === 'score') - +(a === 'score')).map((k) => <option value={k} selected={k === 'score'}>{k === 'prijs' && sorts.includes('pn') ? 'Laagste totaalprijs' : SORT_LABEL[k]}</option>)}
       </select>
     </label>
     <div class="hl__chips">
